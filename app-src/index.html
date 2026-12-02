@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<meta name="theme-color" content="#1e3a8a">
+<meta name="mobile-web-app-capable" content="yes">
+<title>SDN PANCAWATI</title>
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="stylesheet" href="css/theme.css">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+  <!-- HALAMAN AWAL LOGIN & PENDAFTARAN -->
+  <div class="pw-login-screen" id="pwLoginScreen">
+    <div class="pw-login-box">
+      <div class="pw-brand-header">
+        <img src="assets/icon.png" alt="Logo SDN Pancawati" class="pw-app-logo">
+        <div>
+          <h1 class="pw-login-title">SDN PANCAWATI</h1>
+          <p class="pw-login-sub">Masuk terverifikasi dengan akun sistem / Google atau daftar siswa baru.</p>
+        </div>
+      </div>
+
+      <div class="pw-subtabs">
+        <button type="button" class="pw-subtab active" id="tabAuthLogin" style="flex:1;" onclick="window.__pwSwitchAuthMode('login')">Masuk Akun</button>
+        <button type="button" class="pw-subtab" id="tabAuthRegister" style="flex:1;" onclick="window.__pwSwitchAuthMode('register')">Daftar Siswa Baru</button>
+      </div>
+
+      <div id="authModeLogin">
+        <div style="margin-bottom:12px;">
+          <label class="pw-label" for="loginUser">Username / Email Terdaftar</label>
+          <input type="text" class="pw-input" id="loginUser" placeholder="Masukkan username atau email terdaftar..." autocomplete="username">
+        </div>
+        <div style="margin-bottom:14px;">
+          <label class="pw-label" for="loginPass">Kata Sandi</label>
+          <input type="password" class="pw-input" id="loginPass" placeholder="Masukkan kata sandi..." autocomplete="current-password">
+        </div>
+        <button type="button" class="pw-btn pw-btn-primary" id="btnSubmitLogin" style="width:100%;padding:12px;" onclick="prosesLoginSIM()">Verifikasi &amp; Masuk</button>
+
+        <div class="pw-divider"><span>ATAU</span></div>
+
+        <div id="g_id_onload_wrap" style="display:flex;justify-content:center;margin-bottom:8px;"></div>
+        <button type="button" class="pw-btn pw-btn-outline" id="btnGoogleLogin" style="width:100%;padding:11px;" onclick="prosesLoginGoogle()">
+          <img src="assets/icon.png" alt="" class="pw-btn-icon">
+          <span id="btnGoogleLoginText">Masuk dengan Google</span>
+        </button>
+
+        <div id="pwLoginStatus" class="pw-login-status" role="status" aria-live="polite"></div>
+      </div>
+
+      <div id="authModeRegister" style="display:none;">
+        <div style="margin-bottom:10px;">
+          <label class="pw-label" for="regNamaSiswa">Nama Lengkap Siswa</label>
+          <input type="text" class="pw-input" id="regNamaSiswa" placeholder="Contoh: Siti Nurhaliza">
+        </div>
+        <div class="pw-grid pw-grid-2" style="margin-bottom:10px;">
+          <div>
+            <label class="pw-label" for="regKelasSiswa">Kelas</label>
+            <select class="pw-select" id="regKelasSiswa">
+              <option value="Kelas 1">Kelas 1</option><option value="Kelas 2">Kelas 2</option><option value="Kelas 3">Kelas 3</option>
+              <option value="Kelas 4">Kelas 4</option><option value="Kelas 5">Kelas 5</option><option value="Kelas 6">Kelas 6</option>
+            </select>
+          </div>
+          <div>
+            <label class="pw-label" for="regNisnSiswa">NISN / No. Absen</label>
+            <input type="text" class="pw-input" id="regNisnSiswa" placeholder="Opsional">
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label class="pw-label" for="regEmailOrUser">Username atau Email Siswa</label>
+          <input type="text" class="pw-input" id="regEmailOrUser" placeholder="Contoh: siti.k6 atau siti@gmail.com">
+        </div>
+        <div style="margin-bottom:14px;">
+          <label class="pw-label" for="regPasswordSiswa">Buat Kata Sandi</label>
+          <input type="password" class="pw-input" id="regPasswordSiswa" placeholder="Minimal 4 karakter...">
+        </div>
+        <button type="button" class="pw-btn pw-btn-accent" id="btnDaftarSiswa" style="width:100%;padding:12px;" onclick="daftarSiswaBaru()">Daftar &amp; Masuk Terverifikasi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PEMBACA BUKU -->
+  <div class="pw-reader-modal pw-no-print" id="pwReaderModal" onclick="if(event.target===this) window.tutupBacaBuku()">
+    <div class="pw-reader-dialog">
+      <div class="pw-reader-head">
+        <div style="font-weight:800;font-size:0.96rem;" id="readerModalTitle">Baca Buku Digital</div>
+        <button type="button" class="pw-drawer-close" onclick="window.tutupBacaBuku()" aria-label="Tutup Pembaca">&#10005;</button>
+      </div>
+      <div class="pw-reader-body" id="readerModalBody"></div>
+    </div>
+  </div>
+
+  <!-- SHELL APLIKASI UTAMA -->
+  <div class="pw-app-shell" id="pwAppShell">
+    <header class="pw-topbar pw-no-print">
+      <button type="button" class="pw-menu-btn" id="pwBtnOpenMenu" onclick="window.__pwToggleMenu(true)" aria-label="Buka Menu Aplikasi">
+        <span class="pw-lines-4" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span>MENU</span>
+      </button>
+      <div class="pw-brand-center">
+        <img src="assets/icon.png" alt="" class="pw-topbar-logo">
+        <span>SDN PANCAWATI</span>
+      </div>
+      <div class="pw-topbar-spacer" aria-hidden="true"></div>
+    </header>
+
+    <div class="pw-backdrop pw-no-print" id="pwBackdrop" onclick="window.__pwToggleMenu(false)"></div>
+    <aside class="pw-drawer pw-no-print" id="pwDrawer" aria-hidden="true">
+      <div class="pw-drawer-head">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <img src="assets/icon.png" alt="" class="pw-drawer-logo">
+          <span>SIM SDN PANCAWATI</span>
+        </div>
+        <button type="button" class="pw-drawer-close" id="pwBtnCloseMenu" onclick="window.__pwToggleMenu(false)" aria-label="Tutup Menu">&#10005;</button>
+      </div>
+      <ul class="pw-nav-list" id="pwNavList">
+        <li><button type="button" class="pw-nav-item active" data-sec="sec-beranda" onclick="window.__pwSelectSection('sec-beranda', this)"><span class="pw-nav-icon">&#127968;</span>Beranda</button></li>
+        <li><button type="button" class="pw-nav-item" data-sec="sec-absensi" onclick="window.__pwSelectSection('sec-absensi', this)"><span class="pw-nav-icon">&#9989;</span>Absensi</button></li>
+        <li><button type="button" class="pw-nav-item" data-sec="sec-warga" onclick="window.__pwSelectSection('sec-warga', this)"><span class="pw-nav-icon">&#128101;</span>Warga &amp; Piket</button></li>
+        <li><button type="button" class="pw-nav-item" data-sec="sec-ekskul" onclick="window.__pwSelectSection('sec-ekskul', this)"><span class="pw-nav-icon">&#127941;</span>Ekskul</button></li>
+        <li><button type="button" class="pw-nav-item" data-sec="sec-mading" onclick="window.__pwSelectSection('sec-mading', this)"><span class="pw-nav-icon">&#128444;&#65039;</span>Mading</button></li>
+        <li><button type="button" class="pw-nav-item" data-sec="sec-pengumuman" onclick="window.__pwSelectSection('sec-pengumuman', this)"><span class="pw-nav-icon">&#128226;</span>Pengumuman</button></li>
+        <li><button type="button" class="pw-nav-item" data-sec="sec-belajar" onclick="window.__pwSelectSection('sec-belajar', this)"><span class="pw-nav-icon">&#128218;</span>Belajar Daring</button></li>
+        <li><button type="button" class="pw-nav-item" data-sec="sec-perpustakaan" onclick="window.__pwSelectSection('sec-perpustakaan', this)"><span class="pw-nav-icon">&#128214;</span>Perpustakaan Digital</button></li>
+        <li><button type="button" class="pw-nav-item" data-sec="sec-ulangan" onclick="window.__pwSelectSection('sec-ulangan', this)"><span class="pw-nav-icon">&#128221;</span>Ulangan &amp; Ujian</button></li>
+        <li><button type="button" class="pw-nav-item" data-sec="sec-bansos" onclick="window.__pwSelectSection('sec-bansos', this)"><span class="pw-nav-icon">&#127873;</span>KIP, MBG &amp; Bansos</button></li>
+        <li><button type="button" class="pw-nav-item" data-sec="sec-akun" onclick="window.__pwSelectSection('sec-akun', this)"><span class="pw-nav-icon">&#128100;</span>Akun Saya</button></li>
+        <li><button type="button" class="pw-nav-item" id="navItemAdmin" data-sec="sec-admin" onclick="window.__pwSelectSection('sec-admin', this)"><span class="pw-nav-icon">&#9881;&#65039;</span>Panel Admin</button></li>
+      </ul>
+    </aside>
+
+    <main class="pw-container">
+      <!-- Konten tiap halaman di-render oleh masing-masing modul JS -->
+      <section class="pw-section active" id="sec-beranda"></section>
+      <section class="pw-section" id="sec-absensi"></section>
+      <section class="pw-section" id="sec-warga"></section>
+      <section class="pw-section" id="sec-ekskul"></section>
+      <section class="pw-section" id="sec-mading"></section>
+      <section class="pw-section" id="sec-pengumuman"></section>
+      <section class="pw-section" id="sec-belajar"></section>
+      <section class="pw-section" id="sec-perpustakaan"></section>
+      <section class="pw-section" id="sec-ulangan"></section>
+      <section class="pw-section" id="sec-bansos"></section>
+      <section class="pw-section" id="sec-akun"></section>
+      <section class="pw-section" id="sec-admin"></section>
+    </main>
+  </div>
+
+  <script src="js/01-config.js"></script>
+  <script src="js/02-auth-login.js"></script>
+  <script src="js/03-beranda.js"></script>
+  <script src="js/04-absensi.js"></script>
+  <script src="js/05-warga-piket.js"></script>
+  <script src="js/06-ekskul.js"></script>
+  <script src="js/07-mading.js"></script>
+  <script src="js/08-pengumuman.js"></script>
+  <script src="js/09-belajar-daring.js"></script>
+  <script src="js/10-perpustakaan.js"></script>
+  <script src="js/11-ulangan-ujian.js"></script>
+  <script src="js/12-bansos.js"></script>
+  <script src="js/13-akun-admin.js"></script>
+  <script src="js/14-app-boot.js"></script>
+</body>
+</html>
