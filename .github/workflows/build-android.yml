@@ -1,0 +1,60 @@
+name: Build Android APK (sdn.pancawati)
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Prepare Web Assets & Capacitor Project
+        run: |
+          mkdir -p mobile-shell/www
+          cp -r app-src/* mobile-shell/www/
+          cd mobile-shell
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "SDN PANCAWATI" "sdn.pancawati" --web-dir www
+          npx cap add android
+
+      - name: Apply icon.png & Package sdn.pancawati
+        run: |
+          if [ -f "app-src/assets/icon.png" ]; then
+            cp app-src/assets/icon.png mobile-shell/android/app/src/main/res/drawable/icon.png
+            for d in mobile-shell/android/app/src/main/res/mipmap-*; do
+              [ -d "$d" ] && cp app-src/assets/icon.png "$d/ic_launcher.png" && cp app-src/assets/icon.png "$d/ic_launcher_round.png"
+            done
+          fi
+          npx --prefix mobile-shell cap copy android
+
+      - name: Build Debug APK
+        run: |
+          cd mobile-shell/android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sdn-pancawati-debug-apk
+          path: mobile-shell/android/app/build/outputs/apk/debug/app-debug.apk
