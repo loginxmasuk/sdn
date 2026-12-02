@@ -9,6 +9,10 @@ jobs:
   build-android:
     runs-on: ubuntu-latest
 
+    env:
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+      ANDROID_HOME: /usr/local/lib/android/sdk
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -24,8 +28,13 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK Licenses & Install Packages
+        run: |
+          SDKMANAGER=$(find "$ANDROID_SDK_ROOT" -name "sdkmanager" -type f | head -n 1)
+          echo "SDKMANAGER=$SDKMANAGER"
+          mkdir -p "$ANDROID_SDK_ROOT/licenses"
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_SDK_ROOT" --licenses > /dev/null || true
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_SDK_ROOT" "platform-tools" "platforms;android-34" "build-tools;34.0.0" > /dev/null
 
       - name: Prepare Web Assets & Capacitor Project
         run: |
